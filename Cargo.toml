@@ -1,0 +1,17 @@
+[package]
+name = "cli-messanger-client-server"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+resolver = "2"
+members = [
+    "shared","client", "server"
+]
+
+[workspace.dependencies]
+tokio = { version = "1.38.0", features = ["full"] }
+bytes = "1"
+
+
+[dependencies]
