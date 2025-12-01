@@ -6,12 +6,16 @@ edition = "2024"
 [workspace]
 resolver = "2"
 members = [
-    "shared","client", "server"
+    "shared","client", "server", "proc_macroses"
 ]
 
 [workspace.dependencies]
 tokio = { version = "1.38.0", features = ["full"] }
 bytes = "1"
+serde = { version = "1.0.228", features = ["derive"]}
+bincode = { version = "2.0.1", features = ["serde"] }
+thiserror ={ version = "*"}
 
 
 [dependencies]
+cargo-expand = "1.0.118"

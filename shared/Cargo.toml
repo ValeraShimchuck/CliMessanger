@@ -4,7 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+proc_macroses = { path = "../proc_macroses"}
 
 
 tokio.workspace = true
 bytes.workspace = true
+serde.workspace = true
+bincode.workspace = true
+thiserror.workspace = true

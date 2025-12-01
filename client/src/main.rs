@@ -1,5 +1,11 @@
-use shared::*;
-use tokio::{io::{AsyncReadExt, AsyncWriteExt}, net::TcpStream};
+use shared::{
+    packet::{NetworkPacket, PROTOCOL_HASH, read_from_network},
+    *,
+};
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::TcpStream,
+};
 
 // I should try and make a macros that will dynamically create serialization and deserialization for structs
 // should I write buffer myself or use existing one? Lets try importing existing one
@@ -12,16 +18,26 @@ use tokio::{io::{AsyncReadExt, AsyncWriteExt}, net::TcpStream};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut stream = TcpStream::connect(IP).await?;
+    let handshake = NetworkPacket::Handshake {
+        protocol_hash: PROTOCOL_HASH,
+        version: "1.0.0".to_string(),
+    };
+
     println!("Connecting to {IP}");
 
-    let message = b"Hello, Tokio!";
+    handshake.write_to_network(&mut stream).await?;
 
-    stream.write_all(message).await?;
-    println!("Sent: {}", String::from_utf8_lossy(message));
+    println!("Sent handshake");
 
-    let mut buffer = vec![0; 1024];
-    let n = stream.read(&mut buffer).await?;
-    println!("Received: {}", String::from_utf8_lossy(&buffer[..n]));
-
+    let packet = read_from_network(&mut stream).await?;
+    match packet {
+        NetworkPacket::Disconnect { message } => {
+            println!("Disconnected: {}", message);
+        }
+        _ => {
+            println!("Unknown packet {}", packet.get_name().to_string());
+            stream.shutdown().await?;
+        }
+    }
     Ok(())
 }
